@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>📊 Quiz Performance</h2>
+
+<div class="card">
+
+<h3>Total Questions: {{ score[0] }}</h3>
+<h3>Correct Answers: {{ score[1] }}</h3>
+
+<h2>
+Score:
+{{ ((score[1] / score[0]) * 100) | round(2) if score[0] else 0 }} %
+</h2>
+
+</div>
+
+{% endblock %}

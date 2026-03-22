@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Login</title>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome Back</h2>
+      <form action="/api/login" method="POST">
+    <input type="text" name="username" placeholder="Username" required>
+    
+    <input type="password" name="password" placeholder="Password" required>
+    
+    <button type="submit">Login</button>
+</form>
+        <p class="toggle-link">New here? <a href="/signup_page">Sign Up</a></p>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Flask
+flask-login
+flask-session
+yt-dlp
+openai-whisper
+ollama
+requests

@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <div id="home-view" class="view">
+        <div class="container">
+            <h1>AI Video Assistant</h1>
+            <p>Paste a YouTube link to get a detailed summary, quiz, and chat.</p>
+            <input type="text" id="video-url" placeholder="Paste YouTube Link Here">
+            <button id="process-btn" onclick="processVideo()">Start Learning</button>
+        </div>
+    </div>
+
+    <div id="summary-view" class="view" style="display:none;">
+        <div class="card summary-section">
+            <h2>Detailed Summary</h2>
+            <div id="summary-content">
+                <p>⏳ Processing your video...</p>
+            </div>
+            
+            <hr>
+            <h3>What would you like to do next?</h3>
+            <div class="action-buttons" style="display: flex; gap: 20px; margin-top: 20px;">
+                <button onclick="goToQuiz()" class="btn-primary">📝 Take the Quiz</button>
+                <button onclick="goToChat()" class="btn-secondary">💬 Chat about Video</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-view" class="view" style="display:none;">
+        <div class="card">
+            <h2>Knowledge Check</h2>
+            <div id="quiz-content"></div> <hr>
+            <button onclick="showView('summary-view')" class="btn-outline">← Back to Summary</button>
+        </div>
+    </div>
+
+    <div id="chat-view" class="view" style="display:none;">
+        <div class="card chat-section">
+            <h2>Chat with AI</h2>
+            <div id="chat-box" class="chat-display" style="height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px;">
+                <p>Ask me anything about the video content!</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="chat-input" placeholder="Ask a question..." style="flex-grow: 1;">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+            <hr>
+            <button onclick="showView('summary-view')" class="btn-outline">← Back to Summary</button>
+        </div>
+    </div>
+{% endblock %}

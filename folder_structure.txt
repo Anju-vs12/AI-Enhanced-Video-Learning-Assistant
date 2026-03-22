@@ -1,0 +1,39 @@
+main_proj/
+│
+├── app.py
+├── auth.py
+├── video_logic.py
+├── update_db.py
+├── update_chat.py
+├── update_column_db.py
+├── clear_history.py
+├── clear_quiz.py
+├── clears.py
+│
+├── templates/
+│   ├── homepage.html
+│   ├── chat.html
+│   ├── history.html
+│   ├── login.html
+│   ├── signup.html
+│   ├── quiz.html
+│   ├── quiz_dashboard.html
+│   └── saved_questions.html
+│
+├── static/
+│   ├── style.css
+│   ├── home.css
+│   ├── script.js
+│   └── home.js
+│
+├── temp_audio/        (ignored)
+├── __pycache__/       (ignored)
+│
+├── database.db        (ignored)
+├── cookies.txt        (ignored)
+├── www.youtube.com_cookies.txt (ignored)
+│
+├── .gitignore
+├── requirements.txt
+├── file_structure.txt
+└── README.md

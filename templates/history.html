@@ -1,0 +1,302 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div style="max-width:1000px;margin:auto;color:white">
+
+<h2 style="margin-bottom:20px">📊 Learning History Dashboard</h2>
+
+<!-- TAB BUTTONS -->
+<div style="margin-bottom:25px">
+
+<button class="tab-btn" onclick="showSection('video')">📺 Video History</button>
+<button class="tab-btn" onclick="showSection('chat')">💬 Chat History</button>
+<button class="tab-btn" onclick="showSection('quiz')">📊 Quiz Performance</button>
+
+</div>
+
+
+<!-- VIDEO HISTORY -->
+<div id="video-section">
+
+<h3>📺 Video Learning History</h3>
+
+{% for v in videos %}
+
+<div class="history-card">
+
+<h4 style="color:#93c5fd">
+📺 {{ v.video_title }}
+</h4>
+
+
+<a href="{{ v.video_url }}" target="_blank" style="color:#60a5fa">
+▶ Watch Video
+</a>
+<p style="color:#9ca3af">Date: {{ v.timestamp }}</p>
+
+<p class="summary-text" id="summary-{{ loop.index }}">
+{{ v.summary }}
+</p>
+
+<button class="toggle-btn" onclick="toggleSummary('summary-{{ loop.index }}', this)">
+Show More
+</button>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<!-- CHAT HISTORY -->
+
+<div id="chat-section" style="display:none">
+
+<h3>💬 Chat History</h3>
+
+{% for c in chats %}
+
+<a href="/chat?video={{ c.video_id }}&session={{ c.session_id }}">
+
+<div class="history-card">
+
+<h4 style="color:#93c5fd">
+💬 {{ c.video_title if c.video_title else c.video_id }}
+</h4>
+
+<p style="color:#9ca3af">
+Last chat: <span class="time" data-time="{{ c.last_time }}"></span>
+</p>
+
+<button onclick="deleteChat(event, '{{ c.session_id }}')">🗑 Delete</button>
+</div>
+
+</a>
+
+{% endfor %}
+
+</div>
+
+<!-- QUIZ PERFORMANCE -->
+
+<div id="quiz-section" style="display:none">
+
+<h3>📊 Quiz Performance</h3>
+
+{% for q in quiz %}
+
+<div class="history-card">
+
+<h4 style="color:#93c5fd">
+📊 Video: {{ q.video_title if q.video_title else q.video_id }}
+</h4>
+
+<p><b>Score:</b> {{ q.score }} / {{ q.total }}</p>
+
+{% set percent = ((q.score / q.total) * 100) if q.total else 0 %}
+
+<div class="progress-container">
+    <div class="progress-bar"
+         data-score="{{ q.score }}"
+         data-total="{{ q.total }}">
+    </div>
+</div>
+
+<div class="summary-text" id="quiz-{{ loop.index }}">
+<p style="margin-top:10px;color:#9ca3af">
+You answered {{ q.score }} out of {{ q.total }} questions correctly.
+</p>
+</div>
+
+<button class="toggle-btn"
+onclick="toggleSummary('quiz-{{ loop.index }}', this)">
+Show More
+</button>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<!-- STYLES -->
+<style>
+
+.summary-text{
+max-height:80px;
+overflow:hidden;
+transition:0.3s;
+line-height:1.6;
+}
+
+.summary-text.expanded{
+max-height:1000px;
+}
+
+.toggle-btn{
+margin-top:8px;
+background:none;
+border:none;
+color:#60a5fa;
+cursor:pointer;
+font-size:14px;
+}
+
+.tab-btn{
+padding:8px 16px;
+margin-right:10px;
+background:#2563eb;
+border:none;
+border-radius:6px;
+color:white;
+cursor:pointer;
+}
+
+.history-card{
+background:#1f2937;
+padding:16px;
+border-radius:10px;
+margin-bottom:12px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.history-card:hover{
+background:#374151;
+}
+.continue-btn{
+margin-top:10px;
+padding:8px 14px;
+background:#2563eb;
+border:none;
+border-radius:6px;
+color:white;
+cursor:pointer;
+}
+
+.progress-container{
+background:#374151;
+height:10px;
+border-radius:5px;
+overflow:hidden;
+margin-top:5px;
+}
+
+.progress-bar{
+   background: linear-gradient(90deg, #22c55e, #16a34a);
+    height:100%;
+    width:0%;
+    transition: width 1s ease-in-out;
+}
+
+
+
+</style>
+
+
+<!-- SCRIPT -->
+<script>
+
+function showSection(section){
+
+    ["video","chat","quiz"].forEach(s=>{
+        let el = document.getElementById(s+"-section");
+        if(el) el.style.display = "none";
+    });
+
+    let target = document.getElementById(section+"-section");
+    if(target) target.style.display = "block";
+}
+
+function toggleSummary(id,btn){
+
+let text=document.getElementById(id)
+
+if(text.classList.contains("expanded")){
+text.classList.remove("expanded")
+btn.innerText="Show More"
+}
+else{
+text.classList.add("expanded")
+btn.innerText="Show Less"
+}
+
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    document.querySelectorAll(".progress-bar").forEach(bar => {
+
+        let score = parseFloat(bar.dataset.score);
+        let total = parseFloat(bar.dataset.total);
+
+        let percent = total ? (score / total) * 100 : 0;
+
+        // small delay → animation effect
+        setTimeout(() => {
+            bar.style.width = percent + "%";
+        }, 200);
+
+    });
+
+});
+
+
+
+function deleteChat(event, session_id){
+    event.stopPropagation();   // ⭐ important
+    event.preventDefault();    // ⭐ important
+
+    fetch("/delete_chat/" + session_id, {
+        method: "DELETE"
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            location.reload();
+        }
+    });
+}
+
+
+
+function formatTime(datetimeStr){
+
+    const date = new Date(datetimeStr);
+    const now = new Date();
+
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    const inputDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    if(inputDate.getTime() === today.getTime()){
+        return "Today";
+    }
+    else if(inputDate.getTime() === yesterday.getTime()){
+        return "Yesterday";
+    }
+    else{
+        return date.toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    document.querySelectorAll(".time").forEach(el => {
+        const raw = el.dataset.time;
+        el.innerText = formatTime(raw);
+    });
+
+});
+
+</script>
+
+{% endblock %}

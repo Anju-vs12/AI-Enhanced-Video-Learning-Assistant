@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container">
+
+<h2>Knowledge Check</h2>
+
+<div id="quiz-content"></div>
+
+<div id="quiz-data-vault"
+     data-quiz='{{ quiz_data | tojson | safe if quiz_data else "[]" }}'
+     style="display:none;">
+</div>
+
+</div>
+
+<script src="{{ url_for('static', filename='home.js') }}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const vault = document.getElementById("quiz-data-vault");
+    const quizData = JSON.parse(vault.dataset.quiz);
+
+    if(typeof renderQuiz === "function"){
+        renderQuiz(quizData);
+    }
+
+});
+</script>
+
+{% endblock %}\

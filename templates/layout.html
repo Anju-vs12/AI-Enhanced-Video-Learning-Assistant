@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+    <aside class="sidebar">
+        <h3>Menu</h3>
+        <a href="/dashboard">🏠 Home</a>
+        <a href="/history">🕒 History</a> <a href="/saved_questions">📚 Saved Questions</a>
+        <a href="/logout" class="logout">🚪 Logout</a>
+    </aside>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='home.js') }}"></script>
+</body>
+</html>

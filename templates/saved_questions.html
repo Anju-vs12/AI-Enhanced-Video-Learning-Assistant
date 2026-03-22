@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h2>📚 Saved Questions</h2>
+
+{% if data %}
+
+{% for video_id, block in data.items() %}
+
+<div class="card" style="margin-bottom:20px;">
+
+    <!-- CLICKABLE TITLE -->
+    <h2 onclick="toggleQuestions('{{ video_id }}')" 
+        style="cursor:pointer; color:#93c5fd;">
+        📘 {{ block.title }}
+    </h2>
+
+    <!-- QUESTIONS (HIDDEN BY DEFAULT) -->
+    <div id="questions-{{ video_id }}" style="display:none; margin-top:15px;">
+
+        {% for q in block.questions %}
+
+            <div style="margin-bottom:15px;">
+
+                <p><b>{{ q.question }}</b></p>
+
+                {% for opt in q.options %}
+                    <div class="option-box {% if loop.index0 == q.correct_answer %}correct{% endif %}">
+                        {{ opt }}
+                        {% if loop.index0 == q.correct_answer %} ✔ {% endif %}
+                    </div>
+                {% endfor %}
+
+                <p style="color:#9ca3af;">
+                    <b>Explanation:</b> {{ q.explanation }}
+                </p>
+
+                <button onclick="deleteQuestion('{{ q.id }}')">
+                    🗑 Delete
+                </button>
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+<p>No saved questions yet.</p>
+{% endif %}
+
+<style>
+.option-box {
+    padding:8px;
+    margin:5px 0;
+    border-radius:6px;
+    background:#111827;
+    color:#e5e7eb;
+}
+
+.option-box.correct {
+    background:#16a34a;
+    color:white;
+    font-weight:bold;
+}
+</style>
+
+
+<script>
+
+function deleteQuestion(id){
+
+fetch("/delete_question/" + id, {
+method: "DELETE"
+})
+.then(res => res.json())
+.then(data => {
+
+if(data.success){
+location.reload();
+}
+
+})
+
+}
+
+
+function toggleQuestions(videoId){
+
+    const section = document.getElementById("questions-" + videoId);
+
+    if(section.style.display === "none"){
+        section.style.display = "block";
+    } else {
+        section.style.display = "none";
+    }
+}
+</script>
+
+
+{% endblock %}
